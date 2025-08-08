@@ -108,11 +108,14 @@ Route::get('/cdash', [coorController::class, 'coorDashboard'])->name('cdash');
 Route::get('/cappl',[coorController::class,'fetch_appl_coor1'])->name('cappl');
 
 
+
 Route::post('/coor/rem',[coorController::class,'coor_rem']);
 
 Route::get('/get-remarks/{id}', [CoorController::class, 'getRemarks']);
 
 Route::post('/coor_appr1/{form_id}',[coorController::class,"coor_appr"]);
+
+Route::post('/coor_reject1/{form_id}',[coorController::class,"coor_reject"]);
 
 Route::post('/cform_land',[coorController::class,"form_lands"]);
 
@@ -143,7 +146,11 @@ Route::post('/submit/coor/pf_land',[coorController::class,'submit_pf_land']);
 Route::post('/submit/coor/pf_pond',[coorController::class,'submit_pf_pond']);
 Route::post('/submit/coor/pf_plant',[coorController::class,'submit_pf_plant']);
 
-
+Route::get('/coor_mem',[coorController::class,'fetch_coor_mem'])->name('coor_mem');
+Route::delete('/tl/delete-user/{id}', [tlController::class, 'deleteUser']);
+Route::post('/tl/store-user', [tlController::class, 'storeUser'])->name('tl.store_user');
+Route::get('/tl/get_user/{id}', [tlController::class, 'get_user']);
+Route::post('/tl/update_user', [tlController::class, 'update_user']);
 
 
 
@@ -161,6 +168,8 @@ Route::post('/submit/coor/pf_plant',[coorController::class,'submit_pf_plant']);
 Route::get('/ldash', [tlController::class, 'tlDashboard'])->name('ldash');
 
 Route::get('/tl',[tlController::class,'fetch_appl_tl'])->name('tl');
+
+Route::get('/tlexcel', [tlController::class, 'exportExcel'])->name('tlexcel');
 
 Route::post('/tform_land',[tlController::class,"form_lands"]);
 
@@ -216,6 +225,7 @@ Route::get('/check-mcode', [fmController::class, 'check_mcode']);
 //end routes for fm
 
 Route::get('/user-details/{id}', [mainController::class, 'getUserDetails']);
+
 
 
 

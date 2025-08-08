@@ -44,9 +44,9 @@ class coorController extends Controller
     return view('coor.coordash', compact('totalSubmitted', 'approved', 'changeupdate', 'completed'));
 }
     public function fetch_appl_coor(){
-        $form1 = Form::Where('form_type','land')->where('user_id', '!=', session('user_id'))->get();
-        $form2 = Form::Where('form_type','pond')->where('user_id', '!=', session('user_id'))->get();
-        $form3 = Form::Where('form_type','plant')->where('user_id', '!=', session('user_id'))->get();
+        $form1 = Form::Where('form_type',1)->where('user_id', '!=', session('user_id'))->get();
+        $form2 = Form::Where('form_type',2)->where('user_id', '!=', session('user_id'))->get();
+        $form3 = Form::Where('form_type',3)->where('user_id', '!=', session('user_id'))->get();
         if($form1||$form2||$form3){
             return view('coor/coor',compact('form1','form2','form3'));
         }
@@ -62,13 +62,28 @@ class coorController extends Controller
         }
 
     }
+            public function fetch_coor_mem(){
+            $user = User::all();
+          
+            if($user){
+                return view('coor/coor_mem',compact('user'));
+            }
+
+    }
 
     public function coor_appr($id)
-{
+        {
     Form::where('id', $id)->update(['status' => 4]);
 
     return response()->json(["status"=>200,"message"=>"done"]);
-}
+        }
+
+    public function coor_reject($id)
+        {
+            Form::where('id', $id)->update(['status' => 3]);
+            return response()->json(["status"=>200,"message"=>"done"]);
+        }
+
 public function coor_rem(Request $req)
 {
   

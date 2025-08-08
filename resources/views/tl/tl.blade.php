@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendors/css/vendor.bundle.base.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/mdi/css/materialdesignicons.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('assets/vendors/ti-icons/css/themify-icons.css') }}">
 
@@ -224,7 +225,7 @@
 
                     <li class="nav-item nav-profile dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="profileDropdown">
-                            <img src="assets/images/faces/face15.jpg" alt="profile" />
+                            <img src="https://png.pngtree.com/png-vector/20191110/ourmid/pngtree-avatar-icon-profile-icon-member-login-vector-isolated-png-image_1978396.jpg" alt="profile" />
                         </a>
                         <div class="dropdown-menu dropdown-menu-right navbar-dropdown"
                             aria-labelledby="profileDropdown">
@@ -286,13 +287,14 @@
                             <span class="menu-title">Applications</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('tl_mem') }}">
-                            <i class="fas fa-users-cog me-3"></i>
-                            <span class="menu-title">Manage Members</span>
+                        <a class="nav-link" href="{{ route('tlexcel') }}">
+                            <i class="fas fa-file-export menu-icon"></i>
+                            <span class="menu-title">Export Records</span>
                         </a>
                     </li>
-
+                    
                 </ul>
             </nav>
 
@@ -338,7 +340,7 @@
                                                             <tr>
                                                                 <th>S.No</th>
                                                                 <th>Application Number</th>
-                                                                <th>Associate</th>
+                                                                <th>Submitted by</th>
                                                                 <th>Farmer Details</th>
                                                                 <th>Land Details</th>
                                                                 <th>Bank Details</th>
@@ -349,14 +351,13 @@
                                                         </thead>
                                                         <tbody>
                                                             @php $s = 1; @endphp
-
                                                             @foreach($form1 as $f)
                                                             @php
-                                                            $account = $f->bankDetail->first();
+                                                            $account = $f->bankDetail;
                                                             @endphp
                                                             <tr>
                                                                 <td>{{$s++}}</td>
-                                                                <td>#TN-00{{$f->id}}</td>
+                                                                <td>{{$f->id}}</td>
                                                                  <td><button type="button" class="btn btn-primary view-user-btn"
                                                                         value="{{$f->user_id}}"><i class="fas fa-eye"></i>View</button></td>
                                                                 <td><button type="button" class="btn btn-primary"
@@ -369,7 +370,15 @@
                                                                 </td>
                                                                 <td><button id="bank_detail" value="{{ $f->id }}" class="btn btn-link p-0"
                                                                         style="color: black; font-weight: bold; text-decoration: underline;">
-                                                                        <b>{{ str_repeat('X', strlen($account->account_number) - 4) . substr($account->account_number, -4) }}</b>
+                                                                        <b>
+                                                                            @php
+                                                                                $accountNumber = $account->account_number ?? '';
+                                                                                $length = strlen($accountNumber);
+                                                                                $visibleDigits = 4;
+                                                                                $maskLength = max(0, $length - $visibleDigits);
+                                                                            @endphp
+                                                                                {{ str_repeat('X', $maskLength) . substr($accountNumber, -$visibleDigits) }}
+                                                                        </b>
                                                                     </button>
                                                                 </td>
                                                                 <td>
@@ -386,7 +395,7 @@
                                                                 </td>
 
                                                                 <td>
-                                                                    @if($f->status == 1)
+                                                                    @if($f->status == 1 ||$f->status == 2 )
                                                                     {{-- Pre-Funding Submitted by Associate --}}
                                                                     <button type="button"
                                                                         class="btn btn-success coor_appr1"
@@ -397,6 +406,11 @@
                                                                         class="btn btn-warning coor_update"
                                                                         value="{{ $f->id }}">
                                                                         Request Change
+                                                                    </button>
+                                                                    <button type="button"
+                                                                        class="btn btn-danger coor_reject"
+                                                                        value="{{ $f->id }}">
+                                                                        Reject
                                                                     </button>
 
                                                                     @elseif($f->status == 7)
@@ -452,7 +466,7 @@
                                                                     @break
 
                                                                     @case(6)
-                                                                    <button class="btn btn-inverse-success btn-fw">Final
+                                                                    <button class="btn btn-inverse-success btn-fw">
                                                                         Approved</button>
                                                                     @break
 
@@ -471,9 +485,14 @@
                                                                         Manager</button>
                                                                     @break
 
+                                                                    @case(11)
+                                                                    <button class="btn btn-inverse-info btn-fw"> Post Funding Verfication Done
+                                                                        </button>
+                                                                    @break
+
                                                                     @default
                                                                     <button class="btn btn-inverse-dark btn-fw">Status
-                                                                        Unknown</button>
+                                                                        Unknown <br>Contact Admin</button>
                                                                     @endswitch
                                                                 </td>
 
@@ -984,38 +1003,38 @@
     </div>
 
     <!-- Land Detail Modal -->
-    <div class="modal fade" id="farmerdet_modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="landdet_modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" style="max-width: 90%; width: 1000px;">
             <div class="modal-content" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
                 <div class="modal-header" style="border-bottom: 2px solid #dee2e6; background-color:#134E13;">
-                    <h5 class="modal-title text-white" id="exampleModalLabel">Farmer Details</h5>
+                    <h5 class="modal-title text-white" id="exampleModalLabel">Land Details</h5>
                     <button type="button" class="btn-close" style="background-color: #fff;" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <!-- Row 1 -->
                     <div class="row border p-2 mb-3" style="border-radius: 8px; border: 1px solid #ddd; margin:2px;">
                         <div class="col-md-6 mb-3">
-                            <strong>Farmer Name:</strong> <span id="f_name"></span>
+                            <strong>Land OwnerShip:</strong> <span id="l_ownership"></span>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <strong>Father/Spouse:</strong> <span id="f_spouse"></span>
+                            <strong>Well for Irrigation:</strong> <span id="l_well_irrigation"></span>
                         </div>
                     </div>
 
                     <!-- Row 2 -->
                     <div class="row border p-2 mb-3" style="border-radius: 8px; border: 1px solid #ddd; margin:2px;">
                         <div class="col-md-6 mb-3">
-                            <strong>Mobile:</strong> <span id="f_mobile"></span>
+                            <strong>Patta Number:</strong> <span id="l_patta"></span>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <strong>Gender:</strong> <span id="f_gender"></span>
+                            <strong>Total Area:</strong> <span id="l_tarea"></span>
                         </div>
                     </div>
 
                     <!-- Row 3 -->
                     <div class="row border p-2 mb-3" style="border-radius: 8px; border: 1px solid #ddd; margin:2px;">
                         <div class="col-md-6 mb-3">
-                            <strong>Id_Card:</strong> <span id="f_card"></span>
+                            <strong>Id_Ca:</strong> <span id="f_card"></span>
                         </div>
                         <div class="col-md-6 mb-3">
                             <strong>Members:</strong> <span id="f_member"></span>
@@ -1892,6 +1911,38 @@
             })
         });
 
+        $(document).on("click", ".coor_reject", function(e) {
+            e.preventDefault();
+            var form_id = $(this).val();
+            console.log(form_id);
+            $.ajax({
+                type: "POST",
+                url: `/coor_reject1/${form_id}`,
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.status == 200) {
+                        Swal.fire({
+                            title: "Success!",
+                            text: "Form has been rejected",
+                            icon: "success",
+                            confirmButtonText: "OK"
+                        });
+                    } else {
+                        Swal.fire({
+                            title: "Error!",
+                            text: "Something went wrong",
+                            icon: "error",
+                            confirmButtonText: "OK"
+                        });
+                    }
+                }
+
+
+            })
+        });
+
 
 
         $(document).on("click", ".coor_update", function(e) {
@@ -2271,11 +2322,14 @@
                 });
             });
         });
-                $(document).on('click', '.view-user-btn', function () {
+
+    $(document).on('click', '.view-user-btn', function () {
     var userId = $(this).val();
+    console.log("check");
+    console.log(userId);
 
     $.ajax({
-        url: '/user-details/' + userId,
+        url: '/user-details/' +  userId,  
         type: 'GET',
         success: function (data) {
             $('#user-name').text(data.name);

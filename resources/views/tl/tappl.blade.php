@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendors/css/vendor.bundle.base.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendors/mdi/css/materialdesignicons.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('assets/vendors/ti-icons/css/themify-icons.css') }}">
 
@@ -225,7 +226,7 @@
 
                     <li class="nav-item nav-profile dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="profileDropdown">
-                            <img src="assets/images/faces/face15.jpg" alt="profile" />
+                            <img src="https://png.pngtree.com/png-vector/20191110/ourmid/pngtree-avatar-icon-profile-icon-member-login-vector-isolated-png-image_1978396.jpg" alt="profile" />
                         </a>
                         <div class="dropdown-menu dropdown-menu-right navbar-dropdown"
                             aria-labelledby="profileDropdown">
@@ -287,12 +288,20 @@
                             <span class="menu-title">Applications</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('tlexcel') }}">
+                            <i class="fas fa-file-export menu-icon"></i>
+                            <span class="menu-title">Export Records</span>
+                        </a>
+                    </li>
+                    
+                    <!-- <li class="nav-item">
                         <a class="nav-link" href="{{ route('tl_mem') }}">
                             <i class="fas fa-users-cog me-3"></i>
                             <span class="menu-title">Manage Members</span>
                         </a>
-                    </li>
+                    </li> -->
 
                 </ul>
             </nav>
@@ -351,7 +360,7 @@
 
                                                             @foreach($form1 as $f)
                                                             @php
-                                                            $account = $f->bankDetail->first();
+                                                            $account = $f->bankDetail;
                                                             @endphp
                                                             <tr>
                                                                 <td>{{$s++}}</td>
@@ -366,7 +375,15 @@
                                                                 </td>
                                                                 <td><button id="bank_detail" value="{{ $f->id }}" class="btn btn-link p-0"
                                                                         style="color: black; font-weight: bold; text-decoration: underline;">
-                                                                        <b>{{ str_repeat('X', strlen($account->account_number) - 4) . substr($account->account_number, -4) }}</b>
+                                                                        <b>
+                                                                            @php
+                                                                                $accountNumber = $account->account_number ?? '';
+                                                                                $length = strlen($accountNumber);
+                                                                                $visibleDigits = 4;
+                                                                                $maskLength = max(0, $length - $visibleDigits);
+                                                                            @endphp
+                                                                            {{ str_repeat('X', $maskLength) . substr($accountNumber, -$visibleDigits) }}
+                                                                        </b>
                                                                     </button>
                                                                 </td>
                                                                 <td>
