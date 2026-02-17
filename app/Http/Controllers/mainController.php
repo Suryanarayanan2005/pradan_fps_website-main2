@@ -13,12 +13,6 @@ use App\Models\FileUpload;
 use App\Models\PlantForm;
 
 
-
-
-
-
-
-
 class mainController extends Controller
 {
 
@@ -688,9 +682,12 @@ $form3 = Form::where('form_type', 'plant')
     
 
     public function fetch_land_det($id){
-        $form = LandForm::where('form_id',$id)->first();
-        if($form){
-            return response()->json(["status"=>200,"data"=>$form]);
+         $form = LandForm::with('form:id,lat,lon')
+        ->where('form_id', $id)
+        ->first();
+
+        if ($form) {
+            return response()->json(["status" => 200, "data" => $form]);
         }
     }
 
@@ -1122,9 +1119,9 @@ public function updateLandForm(Request $request)
 
     return response()->json(['success' => 'Land form updated successfully']);
 }
-public function getUserDetails($id)
-{
-    $user = User::find($id);
+    public function getUserDetails($id){
+     $user = User::find($id);
+    //console.log("controller"+$id);
 
     if ($user) {
         return response()->json([

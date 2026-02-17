@@ -15,55 +15,134 @@ use App\Models\PlantForm;
 class tlController extends Controller
 {
     public function fetch_appl_tl(){
-        $form1 = Form::Where('form_type','land')->get();
-        $form2 = Form::Where('form_type','pond')->get();
-        $form3 = Form::Where('form_type','plant')->get();
-        if($form1||$form2||$form3){
-            return view('tl/tl',compact('form1','form2','form3'));
-        }
+        $forms = Form::select('id','user_id','farmer_name', 'mobile', 'status', 'form_type', 'created_at')
+            ->whereIn('form_type', [1, 2, 3])
+            ->get()
+            ->groupBy('form_type');
 
+        return view('tl/tl', [
+            'form1' => $forms->get(1, collect()),
+            'form2' => $forms->get(2, collect()),
+            'form3' => $forms->get(3, collect()),
+        ]);
     }
-      public function tlDashboard()
-{
-    $userId = session()->get('user_id');
 
-    $totalSubmitted = DB::table('forms')
-        ->whereIn('status', [1])
-        ->count();
+    public function tlDashboard() {
+        $userId = session()->get('user_id');
 
-    $approved = DB::table('forms')
-        ->where('user_id', $userId)
-        ->whereIn('status', [4])
-        ->count();
+        // Existing form statistics
+        $totalSubmitted = DB::table('forms')
+            ->whereIn('status', [1])
+            ->count();
 
-    $changeupdate = DB::table('forms')
-        ->where('user_id', $userId)
-        ->whereIn('status', [2, 8])
-        ->count();
+        $approved = DB::table('forms')
+            ->whereIn('status', [4, 6])
+            ->count();
 
-    $completed = DB::table('forms')
-        ->where('user_id', $userId)
-        ->where('status', 11)
-        ->count();
+        $changeupdate = DB::table('forms')
+            ->whereIn('status', [2, 5])
+            ->count();
 
-    return view('tl.tldash', compact('totalSubmitted', 'approved', 'changeupdate', 'completed'));
+        $completed = DB::table('forms')
+            ->where('status', [11])
+            ->count();
+
+        // User role counts (using your role values)
+        $volunteerCount = DB::table('users')
+            ->where('role', 'vol')
+            ->count();
+            
+        $coordinatorCount = DB::table('users')
+            ->where('role', 'coor')
+            ->count();
+            
+        $financeManagerCount = DB::table('users')
+            ->where('role', 'fin')
+            ->count();
+            
+        $verifierCount = DB::table('users')
+            ->where('role', 'verifier')
+            ->count();
+
+        // Additional stats (optional - add these columns to your users table if needed)
+        // $today = now()->startOfDay();
+        // $startOfMonth = now()->startOfMonth();
+        
+        // If you have last_login_at column
+        // $activeTodayCount = DB::table('users')
+        //     ->where('last_login_at', '>=', $today)
+        //     ->count();
+        
+        // New users this month
+        // $newThisMonthCount = DB::table('users')
+        //     ->where('created_at', '>=', $startOfMonth)
+        //     ->count();
+        
+        // If you have status column for pending approvals
+        // $pendingApprovalCount = DB::table('users')
+        //     ->where('status', 'pending')
+        //     ->count();
+        
+        // Alternative: if you use is_approved column instead
+        // $pendingApprovalCount = DB::table('users')
+        //     ->where('is_approved', false)
+        //     ->count();
+
+        return view('tl.tldash', compact(
+            'totalSubmitted', 
+            'approved', 
+            'changeupdate', 
+            'completed',
+            'volunteerCount',
+            'coordinatorCount',
+            'financeManagerCount',
+            'verifierCount'
+        ));
 }
 
-    public function fetch_appl_tl1(){
-        $form1 = Form::Where('form_type','land')->where('user_id',session('user_id'))->get();
-        $form2 = Form::Where('form_type','pond')->where('user_id',session('user_id'))->get();
-        $form3 = Form::Where('form_type','plant')->where('user_id',session('user_id'))->get();
-        if($form1||$form2||$form3){
-            return view('tl/tappl',compact('form1','form2','form3'));
-        }
-    }
-        public function fetch_tl_mem(){
-            $user = User::all();
-          
-            if($user){
-                return view('tl/tl_mem',compact('user'));
-            }
+// Remove your separate getUserRoleCounts() function since we're combining everything
+//     public function tlDashboard() {
 
+//     $userId = session()->get('user_id');
+
+//     $totalSubmitted = DB::table('forms')
+//         ->whereIn('status', [1])
+//         ->count();
+
+//     $approved = DB::table('forms')
+//         ->whereIn('status', [4, 6])
+//         ->count();
+
+//     $changeupdate = DB::table('forms')
+//         ->whereIn('status', [2, 5])
+//         ->count();
+
+//     $completed = DB::table('forms')
+//         ->where('status', [11])
+//         ->count();
+
+//     return view('tl.tldash', compact('totalSubmitted', 'approved', 'changeupdate', 'completed'));
+// }
+
+
+   public function fetch_appl_tl1(){
+    $forms = Form::where('user_id', session('user_id'))
+                 ->whereIn('form_type', [1, 2, 3])
+                 ->get()
+                 ->groupBy('form_type');
+
+    return view('tl/tappl', [
+        'form1' => $forms->get(1, collect()),
+        'form2' => $forms->get(2, collect()),
+        'form3' => $forms->get(3, collect()),
+    ]);
+}
+
+        public function fetch_tl_mem(){
+           $users = User::select('id', 'name', 'email', 'role', 'mobile', 'location', 'photo')
+                    ->paginate(50); // This creates pagination
+
+             return view('tl.tl_mem', compact('users'));
     }
 
     public function form_lands(Request $req)
@@ -249,7 +328,7 @@ class tlController extends Controller
     
     }
 
-
+    
     public function pond_form(Request $req)
     {
         $validatedData = $req->validate([
@@ -616,14 +695,7 @@ $fileUpload->fmb      = $fmbName;
 $fileUpload->photo    = $photoName;
 $fileUpload->passbook = $passbookName;
 $fileUpload->save();
-
-
-    
         return response()->json(['status' => 200, 'message' => 'inserted succesfully']);
-
-
-
-
     
     }
     public function deleteUser($id)
@@ -702,6 +774,10 @@ public function update_user(Request $request)
     $user->save();
 
     return response()->json(['success' => true]);
+}
+
+public function exportExcel(){
+    return view('tl.tlexcel');
 }
 
 
